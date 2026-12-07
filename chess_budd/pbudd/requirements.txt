@@ -1,0 +1,3 @@
+chess>=1.10
+flask>=2.3
+gunicorn>=21.2   # only needed when hosting online (see README)

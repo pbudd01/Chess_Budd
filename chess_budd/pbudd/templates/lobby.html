@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pbudd — Play with friends</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header>
+    <div><h1>♟ Pbudd</h1><p>Play and learn with friends.</p></div>
+    <a href="/" class="icon-btn" style="text-decoration:none">← Play the bot</a>
+  </header>
+  <main class="lobby">
+    <div class="panel">
+      <h2>Create a game</h2>
+      <label>Your name <input type="text" id="name" maxlength="20" placeholder="Guest"></label>
+      <label>Play as
+        <select id="color"><option value="random">Random</option><option value="w">White</option><option value="b">Black</option></select>
+      </label>
+      <label>Time control
+        <select id="time">
+          <option value="none">No clock</option><option value="60+0">1 min</option><option value="180+0">3 min</option>
+          <option value="180+2">3 | 2</option><option value="300+0">5 min</option><option value="600+0" selected>10 min</option>
+          <option value="900+10">15 | 10</option><option value="1800+0">30 min</option>
+        </select>
+      </label>
+      <button id="create">Create game &amp; get invite link</button>
+    </div>
+    <div class="panel">
+      <h2>Join a game</h2>
+      <label>Room code or link <input type="text" id="code" placeholder="e.g. k7x2mq"></label>
+      <button id="join" class="secondary">Join</button>
+      <p class="muted" style="margin-top:14px">Send the link to a friend — they open it and are seated automatically. Extra visitors can watch as spectators and chat.</p>
+    </div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    $('name').value = localStorage.getItem('pbudd-name') || '';
+    $('create').onclick = async () => {
+      const name = ($('name').value || 'Guest').trim().slice(0, 20);
+      localStorage.setItem('pbudd-name', name);
+      const r = await fetch('/api/room', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, color: $('color').value, time: $('time').value }) });
+      const j = await r.json();
+      localStorage.setItem('pbudd-token-' + j.code, j.token);
+      location.href = '/room/' + j.code;
+    };
+    $('join').onclick = () => {
+      const v = $('code').value.trim().split('/').filter(Boolean).pop();
+      if (v) location.href = '/room/' + v.toLowerCase();
+    };
+  </script>
+</body>
+</html>

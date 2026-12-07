@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: pbudd-chess
+    runtime: python
+    plan: starter            # use "free" to try it out (slow CPU, sleeps when idle)
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 1 --threads 8 --timeout 120 -b 0.0.0.0:$PORT app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
